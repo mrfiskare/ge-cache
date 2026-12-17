@@ -1,0 +1,79 @@
+<p align="center"><img src="docs/assets/banner.svg" alt="ge-cache banner: stacked resource layers with a check mark" width="760"></p>
+
+# ge-cache
+
+Safe reuse of converted PSP textures, palettes and vertex data across frames: sound identity, invalidation and lifetime, so unchanged resources are not decoded and uploaded again.
+
+**Status: Planned · scaffold only.** This repository currently holds documentation and an implementation
+prompt. No code, tests, CI or releases exist yet.
+
+## Purpose
+
+Converting and uploading the same PSP texture or vertex data every frame wastes CPU, memory
+bandwidth and GPU memory. NativeRes already has a texture cache (with periodic re-verification) and a
+vertex cache; ge-gxm uses a per-scene upload arena. ge-cache measures decode and upload costs and hit
+rates first. It then delivers bounded, invalidation-safe reuse where the existing structures fall short,
+as a module or patch for the real renderer.
+
+## Scope and non-goals
+
+- **In scope:** resource keys (address, stride, format, size, mip state, CLUT identity and version),
+  invalidation from available capture metadata, generations, fence-aware retirement, memory caps and
+  eviction, persistent upload pools.
+- **Non-goals:** acquiring raw PSP data (that is ge-capture), GXM draw scheduling, a generic asset
+  system, duplicating caches that already work, frequent GPU readbacks, or full-RAM hashing without
+  measurement.
+
+## Ecosystem position
+
+The ecosystem draws PSP games at the Vita's native 960×544 with GXM, alongside Sony's untouched PSP GE
+(dual rendering), in an optimized fork of [NativeRes](https://github.com/Divi-0/adrenaline-native-res).
+
+| Repository | Role | Status |
+|---|---|---|
+| [ge-gxm](https://github.com/mrfiskare/ge-gxm) | PSP GE → Vita GXM translation core | In development |
+| [ge-bench](https://github.com/mrfiskare/ge-bench) | Baselines, profiling and regression measurements | Planned · scaffold only |
+| [adrenaline-native-res](https://github.com/mrfiskare/adrenaline-native-res) | Integration fork of NativeRes; the final product | Fork · integration planned |
+| [ge-capture](https://github.com/mrfiskare/ge-capture) | Low-overhead, faithful live GE capture and transport | Planned · scaffold only |
+| **ge-cache** (this repository) | Graphics resource reuse and invalidation | Planned · scaffold only |
+| [ge-fast](https://github.com/mrfiskare/ge-fast) | Measured performance patches for ge-gxm | Planned · scaffold only |
+| [ge-present](https://github.com/mrfiskare/ge-present) | Nonblocking frame delivery and pacing | Planned · scaffold only |
+
+Development order: ge-gxm completion → ge-bench → adrenaline-native-res integration → ge-capture → ge-cache → ge-fast → ge-present → final integration and hardware validation in the fork. Benchmark evidence may reorder the optimization projects. No project's core tests may depend on a later project existing.
+
+## Build and test
+
+Nothing is implemented yet. The implementation session will add a host-testable Rust policy core, or a
+patch to the existing caches, with `cargo test` host tests and documented integration steps. Until then
+there is nothing to build.
+
+## Acceptance criteria
+
+- Measured workloads show a safe, observable reduction in redundant processing, or upstream is kept
+  where it is already optimal.
+- Memory stays bounded.
+- Tests cover invalidation and eviction.
+- A production adapter or patch exists.
+- No visual regressions are accepted for speed, and device performance is not claimed from host cache
+  metrics.
+
+The full implementation brief, including the shared engineering rules, is in
+[initial-one-shot.md](initial-one-shot.md). The verified upstream sources are listed in
+[docs/references.md](docs/references.md).
+
+## License and attribution
+
+GPL-3.0-or-later; see [LICENSE](LICENSE). No third-party code is included at the scaffold stage. Code
+later adapted from NativeRes (GPL-3.0-or-later) or PPSSPP (GPL-2.0-or-later) will keep its notices and
+record its source revision. Game data, firmware and third-party frame dumps are never committed. This is
+an independent community project, not affiliated with Sony or with the upstream projects it builds on.
+
+## Contributing
+
+Issues and pull requests are welcome. Keep changes small and measured. Include the commands you ran and
+their real output, report host, Vita3K and hardware results separately, and never commit game content or
+private dumps.
+
+## AI disclosure
+
+AI assistance is used for project planning, documentation and development. AI-generated changes are subject to testing and review; no claim of hardware validation is made without measured evidence. Contributions and issue reports are welcome.
