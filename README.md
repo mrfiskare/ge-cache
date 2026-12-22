@@ -4,14 +4,18 @@
 
 Safe reuse of converted PSP textures, palettes and vertex data across frames: sound identity, invalidation and lifetime, so unchanged resources are not decoded and uploaded again.
 
-**Status: the first cache work is under review in ge-gxm.** This repository holds documentation only. Caches live in the
+**Status: the first cache work is merged into ge-gxm.** This repository holds documentation only. Caches live in the
 renderer they serve, so no second copy has to be kept in step.
 
 - ge-gxm keeps decoded textures from frame to frame since [PR 2](https://github.com/mrfiskare/ge-gxm/pull/2).
-- [PR 6](https://github.com/mrfiskare/ge-gxm/pull/6) (open) keeps the textures every frame uses when a scene has more than
+- [PR 6](https://github.com/mrfiskare/ge-gxm/pull/6) keeps the textures every frame uses when a scene has more than
   fit, and checks unchanged ones for less. Over 1,101 recorded frames replayed on a PC, textures decoded again fall from
   26,589 to 11,534. On a Vita it passes the suite, and three test frames take 0.4 to 1.6% less time. Method and limits
   are in ge-gxm's `docs/validation.md`.
+- Bringing the model of the GE's texture cache up to date was the next candidate and is left as it is. It costs up to 29%
+  of the instructions in recordings that stop a list hundreds of times or more per frame, but at most 0.4% in the sampled
+  ones that stop it 21 times or fewer. SOCOM Fireteam Bravo 3 and Need for Speed Carbon have recordings of both kinds, so
+  it comes from how a frame was recorded. Counted on a PC with callgrind, 78 recordings.
 - Vertex data is not kept between frames, and 16-bit textures are kept as 32-bit colours.
 
 ## Purpose
@@ -42,7 +46,7 @@ The ecosystem draws PSP games at the Vita's native 960×544 with GXM, alongside 
 | [ge-bench](https://github.com/mrfiskare/ge-bench) | Baselines, profiling and regression measurements | Software verified; hardware deferred |
 | [adrenaline-native-res](https://github.com/mrfiskare/adrenaline-native-res) | Integration fork of NativeRes; the final product | Fork · integration planned |
 | [ge-capture](https://github.com/mrfiskare/ge-capture) | Low-overhead, faithful live GE capture and transport | Planned · scaffold only |
-| **ge-cache** (this repository) | Graphics resource reuse and invalidation | First work under review in ge-gxm |
+| **ge-cache** (this repository) | Graphics resource reuse and invalidation | First work merged into ge-gxm |
 | [ge-fast](https://github.com/mrfiskare/ge-fast) | Measured performance patches for ge-gxm | Planned · scaffold only |
 | [ge-present](https://github.com/mrfiskare/ge-present) | Nonblocking frame delivery and pacing | Planned · scaffold only |
 | [ge-vita-companion](https://github.com/mrfiskare/ge-vita-companion) | Optional access to a physical Vita for hardware checks | In development |
