@@ -10,7 +10,8 @@ renderer they serve, so no second copy has to be kept in step.
 - ge-gxm keeps decoded textures from frame to frame since [PR 2](https://github.com/mrfiskare/ge-gxm/pull/2).
 - [PR 6](https://github.com/mrfiskare/ge-gxm/pull/6) (open) keeps the textures every frame uses when a scene has more than
   fit, and checks unchanged ones for less. Over 1,101 recorded frames replayed on a PC, textures decoded again fall from
-  26,589 to 11,534. It has not run on a Vita yet. Method and limits are in ge-gxm's `docs/validation.md`.
+  26,589 to 11,534. On a Vita it passes the suite, and three test frames take 0.4 to 1.6% less time. Method and limits
+  are in ge-gxm's `docs/validation.md`.
 - Vertex data is not kept between frames, and 16-bit textures are kept as 32-bit colours.
 
 ## Purpose
